@@ -1,0 +1,46 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NDR desk</title>
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--ink:#14202e;--mute:#5a6878;--line:#d5dce5;--blue:#1b4fbd;--warn:#fff0c2}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1620;--card:#18222f;--ink:#e5ebf3;--mute:#98a7b9;--line:#2c3a4c;--blue:#7aa5ff;--warn:#4a3a0c;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,"Noto Sans Devanagari","Noto Sans Tamil",sans-serif}
+header{display:flex;flex-wrap:wrap;gap:1.5rem;align-items:baseline;padding:.8rem 1rem;border-bottom:3px solid var(--blue)}
+header b{font-size:1.5rem}h1{font-size:1rem;margin:0}
+.grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:1rem;padding:1rem}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.pane{background:var(--card);border:1px solid var(--line);padding:.7rem;overflow:auto;max-height:80vh}
+input,select,button{font:inherit;padding:.35rem .5rem;background:var(--card);color:var(--ink);border:1px solid var(--line)}button{cursor:pointer;color:var(--blue);font-weight:600}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:.4rem;border-bottom:1px solid var(--line)}
+tr[data-id]{cursor:pointer}tr.handoff{background:var(--warn)}
+.msg{margin:.4rem 0;padding:.4rem .6rem;border-left:3px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}.msg.customer{border-color:var(--blue)}small{color:var(--mute)}
+</style>
+<header><h1>Dellivery NDR desk</h1><span id="metrics"></span></header>
+<div class="grid"><section class="pane">
+ <input id="q" placeholder="Search AWB"> <select id="state"><option value="">All states</option></select>
+ <select id="lang"><option value="">All languages</option></select> <select id="reason"><option value="">All reasons</option></select>
+ <table><thead><tr><th>AWB</th><th>Brand</th><th>Reason</th><th>Lang</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table>
+</section><section class="pane"><div id="detail">Select a conversation to read it or take over.</div>
+ <div id="actions" hidden><p><button id="take">Take over</button> <button id="rel">Return to agent</button> <a id="link" target="_blank">Open customer chat</a></p>
+ <input id="text" placeholder="Reply as desk" style="width:75%"> <button id="send">Send</button></div></section></div>
+<script>
+const $=id=>document.getElementById(id);let cur=null;
+const el=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e};
+for(const [id,vals] of Object.entries({state:["open","confirm","pending","done","handoff","human","closed","opted_out"],lang:["en","hinglish","hi","ta"],
+ reason:["CUSTOMER_NOT_REACHABLE","ADDRESS_ISSUE","FUTURE_DELIVERY_REQUESTED","CUSTOMER_REFUSED","COD_NOT_READY"]}))for(const v of vals)$(id).add(new Option(v,v));
+async function api(path,body){const r=await fetch("/api/admin/"+path,body&&{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+ const d=await r.json();if(!r.ok)$("detail").prepend(el("p",d.error));return r.ok?d:null}
+async function list(){const d=await api("conversations?"+new URLSearchParams(["q","state","lang","reason"].map(k=>[k,$(k).value])));if(!d)return;const m=d.metrics;
+ $("metrics").replaceChildren(...[["contacted",m.contacted],["resolved",m.resolved],["rescued",m.rescued_pct+"%"],["median min to resolve",m.median_resolve_min??"–"],["₹ per rescue",m.cost_per_rescue_inr??"–"],["need the desk",m.needs_desk]]
+  .flatMap(([k,v])=>[el("b"," "+v),el("small"," "+k+"  ")]));
+ $("rows").replaceChildren(...d.conversations.map(c=>{const tr=document.createElement("tr");tr.dataset.id=c.id;tr.tabIndex=0;tr.className=c.state;
+  for(const v of [c.awb,c.brand,c.reason.replaceAll("_"," ").toLowerCase(),c.lang,c.state+(c.outcome?": "+c.outcome:"")])tr.append(el("td",v));
+  tr.onclick=tr.onkeydown=e=>{if(e.type==="keydown"&&e.key!=="Enter")return;cur=c.id;show()};return tr}))}
+function render(d){if(!d||d.id!==cur)return;$("actions").hidden=false;$("link").href="/chat/"+d.token;
+ $("detail").replaceChildren(el("h1",d.awb+" · "+d.name+" (••"+d.phone_last4+"), "+d.city),el("small",d.state),
+  ...d.messages.map(x=>el("div",x.from+": "+x.text,"msg "+x.from)),el("h1","Shipment timeline"),
+  ...d.timeline.filter(e=>!e.kind.startsWith("msg_")).map(e=>el("div",new Date(e.ts*1000).toLocaleString()+"  "+e.kind+" "+e.text)))}
+const show=async()=>cur&&render(await api("conversations/"+cur));
+$("take").onclick=async()=>render(await api(`conversations/${cur}/takeover`,{}));
+$("rel").onclick=async()=>render(await api(`conversations/${cur}/release`,{}));
+$("send").onclick=async()=>{const d=await api(`conversations/${cur}/send`,{text:$("text").value});if(d){$("text").value="";render(d)}};
+for(const id of ["q","state","lang","reason"])$(id).oninput=list;
+list();setInterval(()=>{list();show()},5000);
+</script>

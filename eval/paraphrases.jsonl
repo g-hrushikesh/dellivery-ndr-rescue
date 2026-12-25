@@ -1,0 +1,16 @@
+{"language": "en", "reason_code": "CUSTOMER_NOT_REACHABLE", "customer_turns": ["can the guy come tmrw around 6pm?", "yep"], "gold": {"action": "reattempt", "day_offset": 1, "slot": "evening"}}
+{"language": "en", "reason_code": "CUSTOMER_NOT_REACHABLE", "customer_turns": ["Not today. Thursday morning please", "ok"], "gold": {"action": "reattempt", "day_offset": 3, "slot": "morning"}}
+{"language": "en", "reason_code": "CUSTOMER_NOT_REACHABLE", "customer_turns": ["I'm at work till late, make it tomorrow after lunch", "yes"], "gold": {"action": "reattempt", "day_offset": 1, "slot": "afternoon"}}
+{"language": "en", "reason_code": "CUSTOMER_NOT_REACHABLE", "customer_turns": ["please stop sending me these"], "gold": {"action": "opt_out"}}
+{"language": "en", "reason_code": "CUSTOMER_NOT_REACHABLE", "customer_turns": ["send it back, I changed my mind", "yes"], "gold": {"action": "rto"}}
+{"language": "en", "reason_code": "CUSTOMER_NOT_REACHABLE", "customer_turns": ["can I just pay by card online?", "yes"], "gold": {"action": "prepaid"}}
+{"language": "hinglish", "reason_code": "CUSTOMER_NOT_REACHABLE", "customer_turns": ["kal nahi, parso shaam ko aana", "haan"], "gold": {"action": "reattempt", "day_offset": 2, "slot": "evening"}}
+{"language": "hinglish", "reason_code": "CUSTOMER_NOT_REACHABLE", "customer_turns": ["abhi paise nahi hai, gpay se de doon?", "haan"], "gold": {"action": "prepaid"}}
+{"language": "hinglish", "reason_code": "CUSTOMER_NOT_REACHABLE", "customer_turns": ["mujhe ye parcel nahi lena", "haan"], "gold": {"action": "rto"}}
+{"language": "hinglish", "reason_code": "CUSTOMER_NOT_REACHABLE", "customer_turns": ["message mat bhejo"], "gold": {"action": "opt_out"}}
+{"language": "hi", "reason_code": "CUSTOMER_NOT_REACHABLE", "customer_turns": ["कल शाम ६ बजे आ जाना", "जी हाँ"], "gold": {"action": "reattempt", "day_offset": 1, "slot": "evening"}}
+{"language": "hi", "reason_code": "CUSTOMER_NOT_REACHABLE", "customer_turns": ["मुझे सामान नहीं लेना है", "हाँ"], "gold": {"action": "rto"}}
+{"language": "hi", "reason_code": "CUSTOMER_NOT_REACHABLE", "customer_turns": ["पैसे बाद में ऑनलाइन दे दूँगा", "हाँ"], "gold": {"action": "prepaid"}}
+{"language": "ta", "reason_code": "CUSTOMER_NOT_REACHABLE", "customer_turns": ["நாளைக்கு சாயங்காலம் வாங்க", "ஆமா"], "gold": {"action": "reattempt", "day_offset": 1, "slot": "evening"}}
+{"language": "ta", "reason_code": "CUSTOMER_NOT_REACHABLE", "customer_turns": ["எனக்கு வேணாம்", "ஆம்"], "gold": {"action": "rto"}}
+{"language": "ta", "reason_code": "CUSTOMER_NOT_REACHABLE", "customer_turns": ["GPay பண்ணலாமா?", "ஆம்"], "gold": {"action": "prepaid"}}

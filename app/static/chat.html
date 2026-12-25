@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Delivery chat</title>
+<style>
+:root{--bg:#e8ece6;--me:#cfe9c4;--them:#fff;--ink:#172019;--bar:#1d5c48}
+@media(prefers-color-scheme:dark){:root{--bg:#101713;--me:#1f4a37;--them:#202a24;--ink:#e6eee8;color-scheme:dark}}
+html,body{height:100%;margin:0}body{display:flex;flex-direction:column;max-width:34rem;margin:auto;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,"Noto Sans Devanagari","Noto Sans Tamil",sans-serif}
+header{background:var(--bar);color:#fff;padding:.8rem 1rem;font-weight:600}
+main{flex:1;overflow:auto;padding:1rem;display:flex;flex-direction:column;gap:.5rem}
+p{margin:0;padding:.5rem .75rem;border-radius:.6rem;max-width:82%;background:var(--them);white-space:pre-wrap;overflow-wrap:anywhere}
+p.customer{align-self:flex-end;background:var(--me)}
+form{display:flex;gap:.5rem;padding:.6rem}input{flex:1;font:inherit;padding:.6rem .8rem;border-radius:1.5rem;border:1px solid #8a9a90;background:var(--them);color:var(--ink)}
+button{font:inherit;border:0;border-radius:1.5rem;padding:0 1.2rem;background:var(--bar);color:#fff}
+</style>
+<header id="h">Delivery chat</header><main id="m" aria-live="polite"></main>
+<form id="f"><input id="t" maxlength="1000" placeholder="Type a message" aria-label="Message" autocomplete="off"><button>Send</button></form>
+<script>
+const url="/api/chat/"+location.pathname.split("/").pop();let n=0;
+function draw(d){h.textContent=d.brand+" delivery";if(d.messages.length===n)return;n=d.messages.length;
+ m.replaceChildren(...d.messages.map(x=>{const p=document.createElement("p");p.className=x.from;p.textContent=x.text;return p}));m.scrollTop=m.scrollHeight}
+const load=()=>fetch(url).then(r=>r.ok&&r.json().then(draw));
+f.onsubmit=async e=>{e.preventDefault();const text=t.value.trim();if(!text)return;t.value="";
+ const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text})});
+ if(r.ok)draw(await r.json());else t.value=text};
+load();setInterval(load,3000);
+</script>
