@@ -89,6 +89,9 @@ class TMSClient:
         d = self._request("GET", f"/v1/shipments/{urllib.parse.quote(awb)}")
         return str(d.get("status") or (d.get("shipment") or {}).get("status") or "")
 
+    def opted_out(self, awb):
+        return bool(self._request("GET", f"/v1/shipments/{urllib.parse.quote(awb)}").get("opted_out"))
+
     def serviceable(self, pincode):
         try:
             d = self._request("GET", f"/v1/pincodes/{int(pincode)}")

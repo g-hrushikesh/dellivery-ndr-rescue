@@ -71,10 +71,11 @@ class Agent:
              "unclear": 0, "n_out": 0, "n_in": 0, "llm_inr": 0.0, "created": time.time(),
              "attempted_at": ndr.get("attempted_at"), "resolved_at": None, "reminded_at": None,
              "last_out": None, "last_in": None}
+        blocked = self.opted_out(c["phone_hash"]) or tms.opted_out(c["awb"])  
         self.store.save(c)
         self.store.event(c, "ndr", f"{c['reason']} attempt {ndr.get('attempt_no')}: {ndr.get('courier_remark', '')}")
         msgs = []
-        if self.opted_out(c["phone_hash"]):
+        if blocked:
             self._state(c, "opted_out")
         else:
             text = say("hello_" + cfg["tone"], lang, name=c["name"]) + \

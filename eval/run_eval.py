@@ -13,6 +13,7 @@ class FakeTMS:
     def __init__(self): self.state, self.writes = mock_tms.State([]), []
     def serviceable(self, pin): return self.state.serviceable(pin)
     def shipment_status(self, awb): return "ndr"
+    def opted_out(self, awb): return False
     def write(self, awb, action, body, idem): self.writes.append((action, body))
 
 def run(i, s):
